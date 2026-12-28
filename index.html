@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xgo Local Model Vault v1000.0</title>
+<meta name="description" content="Catalogue and backup checklist for local AI models you legally downloaded. No bundled weights, no downloading, offline-first.">
+<style>
+:root{--bg:#070b10;--panel:#0d141d;--panel2:#111c28;--line:#223447;--text:#e8f2f8;--muted:#9db4c6;--accent:#35d0a5;--accent2:#57b7ff;--warn:#ffca6a;--danger:#ff7a7a;--radius:14px}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:var(--accent2)}button,input,select,textarea{font:inherit}
+.app{display:flex;min-height:100vh}
+/* Left-hand scrolling icon rail */
+.rail{position:sticky;top:0;height:100vh;width:68px;flex:0 0 68px;background:#0a1018;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:12px 8px;gap:10px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.logo{width:44px;height:44px;border:1px solid var(--accent);border-radius:12px;display:grid;place-items:center;color:var(--accent);font-weight:800}
+.rail button{width:48px;min-height:52px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;line-height:1.1;padding:6px 2px}
+.rail button .ico{font-size:18px;line-height:1}
+.rail button.active{color:#04120d;background:var(--accent);border-color:var(--accent);font-weight:700}
+.rail button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.main{flex:1;min-width:0;padding:18px 16px 48px;max-width:980px;margin:0 auto;width:100%}
+header{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
+.eyebrow{color:var(--accent);letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+h1{font-size:clamp(24px,6vw,40px);margin:6px 0;line-height:1.05}
+h2{font-size:20px;margin:0 0 10px}h3{font-size:15px;margin:16px 0 8px}
+.sub,.muted{color:var(--muted);line-height:1.55;font-size:14px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.badge{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 10px;font-size:12px;color:var(--muted)}
+.badge strong{color:var(--text)}
+.view{display:none}.view.active{display:block}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
+.stat{font-size:28px;font-weight:800;color:var(--accent);line-height:1}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px;letter-spacing:.04em;text-transform:uppercase}
+input,select,textarea{width:100%;background:#081019;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#04120d;font-weight:800;border-radius:10px;padding:11px 14px;cursor:pointer;min-height:44px}
+.btn.secondary{background:transparent;color:var(--text);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+.btn.small{padding:7px 10px;min-height:36px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.row .btn{flex:1 1 150px}
+.notice{border-left:4px solid var(--warn);background:#17130a;padding:12px 14px;border-radius:8px;color:#ffe2a8;line-height:1.55;font-size:14px}
+.notice.good{border-color:var(--accent);background:#0a1712;color:#b9f4df}
+.entry{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
+.entry h3{margin-top:0}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:13px;line-height:1.5}
+.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
+.meter{height:14px;background:#081019;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0}
+.meter>div{height:100%;background:var(--accent);width:0%;transition:width .25s}
+.check{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:13px;margin-top:10px;cursor:pointer;line-height:1.5}
+.check input{width:22px;height:22px;min-height:22px;flex:0 0 22px;accent-color:var(--accent)}
+.check small{display:block;color:var(--muted)}
+ul{line-height:1.65;padding-left:20px}.mono{overflow-wrap:anywhere}
+.status{min-height:22px;color:var(--accent);font-size:13px;margin-top:10px;line-height:1.5}
+.status.error{color:var(--danger)}
+footer{color:var(--muted);font-size:12px;line-height:1.6;border-top:1px solid var(--line);margin-top:28px;padding-top:14px}
+@media(max-width:420px){.rail{width:58px;flex-basis:58px}.rail button{width:44px}.main{padding:14px 12px 40px}.kv{grid-template-columns:88px 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Xgo Local Model Vault sections">
+    <div class="logo" aria-hidden="true">X</div>
+    <button type="button" data-view="overview" class="active"><span class="ico">⌂</span>Home</button>
+    <button type="button" data-view="catalogue"><span class="ico">▦</span>Models</button>
+    <button type="button" data-view="storage"><span class="ico">◫</span>Storage</button>
+    <button type="button" data-view="backup"><span class="ico">⧉</span>Backup</button>
+    <button type="button" data-view="licence"><span class="ico">§</span>Licence</button>
+    <button type="button" data-view="guide"><span class="ico">?</span>Guide</button>
+  </nav>
+
+  <main class="main">
+    <header>
+      <div class="eyebrow">Xgo · Offline-first · Local only</div>
+      <h1>Xgo Local Model Vault</h1>
+      <p class="sub">Catalogue and backup checklist for local AI models <strong>you legally downloaded</strong>. Record the name, source, licence and hash you obtained, plan storage, and keep your 3-2-1 backup honest.</p>
+      <div class="badges">
+        <span class="badge"><strong>v1000.0</strong></span>
+        <span class="badge">Suggested <strong>US$19</strong></span>
+        <span class="badge">By <strong>Joel Garland / Xgo</strong></span>
+        <span class="badge">No network calls</span>
+        <span class="badge">No bundled weights</span>
+      </div>
+    </header>
+
+    <section id="view-overview" class="view active" aria-labelledby="overview-title">
+      <h2 id="overview-title">Overview</h2>
+      <div class="notice"><strong>Honest limits:</strong> This vault does <strong>not</strong> bundle model weights, download models, verify hashes against your files, check licences for you, or back anything up automatically. It only stores entries <em>you</em> type, in this browser's localStorage on this device. Clear browser data and the catalogue is gone — export a copy you control.</div>
+      <div class="grid three" style="margin-top:12px">
+        <div class="card"><div class="stat" id="stat-count">0</div><p class="muted">Catalogued models</p></div>
+        <div class="card"><div class="stat" id="stat-size">0 GB</div><p class="muted">Total recorded size</p></div>
+        <div class="card"><div class="stat" id="stat-backup">0%</div><p class="muted">Backup checklist done</p></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>Start in 60 seconds</h3>
+        <ul>
+          <li>Add each model you already legally have: name, source, licence, size, and the hash <em>you</em> computed or copied from the source.</li>
+          <li>Use Storage to check the total against your free disk space before copying anything.</li>
+          <li>Work the 3-2-1 backup checklist, then keep licence files with the models they cover.</li>
+        </ul>
+        <div class="row">
+          <button type="button" class="btn" data-goto="catalogue">Add a model</button>
+          <button type="button" class="btn secondary" data-goto="storage">Plan storage</button>
+          <button type="button" class="btn secondary" data-goto="backup">Backup checklist</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-catalogue" class="view" aria-labelledby="catalogue-title">
+      <h2 id="catalogue-title">Model catalogue</h2>
+      <p class="muted">Entries are yours: type what you know from the source you legally downloaded from. Leave the hash blank if you have not computed one — this app never invents a hash.</p>
+      <form id="entry-form" class="card">
+        <label for="f-name">Model name *</label>
+        <input id="f-name" required autocomplete="off" placeholder="e.g. My local model (your label)">
+        <label for="f-source">Source (where you legally got it)</label>
+        <input id="f-source" autocomplete="off" placeholder="Publisher / repository / receipt reference">
+        <label for="f-licence">Licence</label>
+        <input id="f-licence" autocomplete="off" placeholder="e.g. Apache-2.0 — check the licence file you received">
+        <label for="f-size">Size (GB)</label>
+        <input id="f-size" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        <label for="f-hash">Hash you entered (optional)</label>
+        <input id="f-hash" autocomplete="off" spellcheck="false" placeholder="Paste a hash you computed or copied — never generated here">
+        <label for="f-location">Stored where</label>
+        <input id="f-location" autocomplete="off" placeholder="e.g. External SSD / models folder">
+        <label for="f-notes">Notes</label>
+        <textarea id="f-notes" placeholder="Quantisation, runtime, licence file location…"></textarea>
+        <div class="row">
+          <button type="submit" class="btn">Save entry</button>
+          <button type="button" class="btn secondary" id="btn-example">Fill example labels</button>
+          <button type="button" class="btn secondary" id="btn-clear-form">Clear form</button>
+        </div>
+        <p class="status" id="catalogue-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="card" style="margin-top:12px">
+        <label for="search">Search catalogue</label>
+        <input id="search" autocomplete="off" placeholder="Search name, source or licence">
+        <div class="row">
+          <button type="button" class="btn secondary" id="btn-export">Export catalogue JSON</button>
+          <button type="button" class="btn secondary" id="btn-copy-summary">Copy summary</button>
+          <button type="button" class="btn danger" id="btn-clear-all">Clear catalogue</button>
+        </div>
+        <p class="status" id="export-status" role="status" aria-live="polite"></p>
+        <div id="entries"></div>
+        <p class="muted" id="entries-empty">No entries yet. Add your first legally downloaded model above.</p>
+      </div>
+    </section>
+
+    <section id="view-storage" class="view" aria-labelledby="storage-title">
+      <h2 id="storage-title">Storage planner</h2>
+      <p class="muted">Enter sizes yourself (or pull the catalogue total), enter your free disk space, and see totals and headroom. This reads no disk and moves no files.</p>
+      <div class="card">
+        <label for="disk-free">Free disk space (GB)</label>
+        <input id="disk-free" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 250">
+        <label for="reserve">Keep-free reserve (GB)</label>
+        <input id="reserve" type="number" min="0" step="0.01" inputmode="decimal" value="20">
+        <label for="extra-sizes">Extra model sizes, comma-separated (GB)</label>
+        <input id="extra-sizes" autocomplete="off" placeholder="e.g. 4.7, 7.9, 13">
+        <label class="check" style="margin-top:14px"><input type="checkbox" id="include-catalogue" checked><span>Include catalogue total<small>Adds the recorded size of every catalogue entry.</small></span></label>
+        <div class="row">
+          <button type="button" class="btn" id="btn-calc">Calculate headroom</button>
+          <button type="button" class="btn secondary" id="btn-reset-storage">Reset planner</button>
+        </div>
+        <div class="meter" aria-hidden="true"><div id="storage-meter"></div></div>
+        <p id="storage-result" class="muted" role="status" aria-live="polite">Enter free space, then calculate.</p>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>Rule of thumb</h3>
+        <ul>
+          <li>Keep the reserve genuinely free — runtimes, caches and updates need room too.</li>
+          <li>Count every copy: a 3-2-1 backup multiplies the space you need across devices.</li>
+          <li>Sizes you type are estimates until you check the actual files on disk.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="view-backup" class="view" aria-labelledby="backup-title">
+      <h2 id="backup-title">Backup checklist — 3-2-1</h2>
+      <p class="muted">3 copies, on 2 different media, with 1 off-site. Tick only what you have actually done; this app copies nothing for you.</p>
+      <div class="card">
+        <div class="meter" aria-hidden="true"><div id="backup-meter"></div></div>
+        <p class="muted" id="backup-summary">0 of 8 done (0%)</p>
+        <div id="backup-list"></div>
+        <div class="row">
+          <button type="button" class="btn secondary" id="btn-reset-backup">Reset checklist</button>
+          <button type="button" class="btn secondary" data-goto="licence">Licence reminders</button>
+        </div>
+        <p class="status" id="backup-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="view-licence" class="view" aria-labelledby="licence-title">
+      <h2 id="licence-title">Licence-keeping reminders</h2>
+      <div class="notice">Reminders only — not legal advice. The licence that came with each model is the authority; read it, keep it, and follow it.</div>
+      <div class="card" style="margin-top:12px">
+        <div id="licence-list"></div>
+        <div class="row">
+          <button type="button" class="btn secondary" id="btn-reset-licence">Reset reminders</button>
+          <button type="button" class="btn secondary" data-goto="catalogue">Back to catalogue</button>
+        </div>
+        <p class="status" id="licence-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>Catalogue licence gaps</h3>
+        <p class="muted" id="licence-gaps">Add entries to see which ones are missing a licence or source.</p>
+      </div>
+    </section>
+
+    <section id="view-guide" class="view" aria-labelledby="guide-title">
+      <h2 id="guide-title">Guide &amp; honest limits</h2>
+      <div class="card">
+        <h3>What this is</h3>
+        <ul>
+          <li>A local catalogue, storage planner and backup/licence checklist for models you already legally downloaded.</li>
+          <li>Offline-first: your entries and checklists live in this browser's localStorage. No account, no network calls.</li>
+          <li>Export gives you a JSON copy you control, to file with your backups.</li>
+        </ul>
+        <h3>What this is not</h3>
+        <ul>
+          <li>No bundled model weights and no model downloading — ever.</li>
+          <li>No hash computation or verification, and no invented hashes: hash fields hold only what you paste.</li>
+          <li>No automatic backup, disk reading, licence checking, or legal advice.</li>
+          <li>localStorage is per-browser, per-device. Export regularly; clearing browser data clears the vault.</li>
+        </ul>
+        <div class="row">
+          <button type="button" class="btn" data-goto="catalogue">Open catalogue</button>
+          <button type="button" class="btn secondary" data-goto="overview">Back to overview</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Xgo Local Model Vault v1000.0 · Suggested US$19 · By Joel Garland / Xgo · All Rights Reserved.<br>
+      Local only. Your data stays in this browser unless you export it yourself.
+    </footer>
+  </main>
+</div>
+
+<script>
+"use strict";
+/*PURE_START*/
+function toGB(v){var n=Number(v);return isFinite(n)&&n>0?n:0;}
+function formatGB(v){var n=toGB(v);return (Math.round(n*100)/100).toString()+" GB";}
+function totalSize(entries){return (entries||[]).reduce(function(s,e){return s+toGB(e&&e.sizeGB);},0);}
+function parseSizes(text){return String(text||"").split(/[,\s]+/).map(function(x){return toGB(x);}).filter(function(x){return x>0;});}
+function calcStorage(opts){
+  opts=opts||{};
+  var catalogueGB=opts.includeCatalogue?toGB(opts.catalogueGB):0;
+  var extra=(opts.extraSizes||[]).reduce(function(s,x){return s+toGB(x);},0);
+  var needed=catalogueGB+extra;
+  var free=toGB(opts.diskFreeGB);
+  var reserve=toGB(opts.reserveGB);
+  var usable=Math.max(0,free-reserve);
+  var headroom=usable-needed;
+  var pct=usable>0?Math.min(100,Math.round((needed/usable)*100)): (needed>0?100:0);
+  var status=headroom<0?"over":(usable>0&&needed/usable>=0.85?"tight":"ok");
+  return {catalogueGB:catalogueGB,extraGB:extra,neededGB:needed,diskFreeGB:free,reserveGB:reserve,usableGB:usable,headroomGB:headroom,percentUsed:pct,status:status,fits:headroom>=0};
+}
+function validateEntry(e){
+  e=e||{};var errors=[];
+  if(!String(e.name||"").trim())errors.push("Model name is required.");
+  if(e.sizeGB!==undefined&&e.sizeGB!==""&&!(Number(e.sizeGB)>=0))errors.push("Size must be zero or more.");
+  return {ok:errors.length===0,errors:errors};
+}
+function normaliseEntry(e,id){
+  e=e||{};
+  return {id:String(id||("m"+Date.now())),name:String(e.name||"").trim(),source:String(e.source||"").trim(),licence:String(e.licence||"").trim(),sizeGB:toGB(e.sizeGB),hash:String(e.hash||"").trim(),location:String(e.location||"").trim(),notes:String(e.notes||"").trim()};
+}
+function searchCatalogue(entries,q){
+  var needle=String(q||"").trim().toLowerCase();
+  if(!needle)return (entries||[]).slice();
+  return (entries||[]).filter(function(e){return [e.name,e.source,e.licence,e.location].join(" ").toLowerCase().indexOf(needle)!==-1;});
+}
+function licenceGaps(entries){
+  return (entries||[]).filter(function(e){return !String(e.licence||"").trim()||!String(e.source||"").trim();})
+    .map(function(e){return {name:e.name,missing:[!String(e.licence||"").trim()?"licence":null,!String(e.source||"").trim()?"source":null].filter(Boolean)};});
+}
+function checklistProgress(items,state){
+  var total=(items||[]).length;
+  var done=(items||[]).filter(function(i){return !!(state&&state[i.id]);}).length;
+  return {done:done,total:total,percent:total?Math.round((done/total)*100):0};
+}
+function summaryText(entries){
+  var lines=["Xgo Local Model Vault — catalogue summary","Models: "+(entries||[]).length,"Total recorded size: "+formatGB(totalSize(entries))];
+  (entries||[]).forEach(function(e){lines.push("- "+e.name+" | "+formatGB(e.sizeGB)+" | Licence: "+(e.licence||"not recorded")+" | Source: "+(e.source||"not recorded"));});
+  return lines.join("\n");
+}
+var BACKUP_ITEMS=[
+ {id:"copy1",title:"Copy 1 — working copy",detail:"The model files you actually load, in a known folder."},
+ {id:"copy2",title:"Copy 2 — second medium",detail:"A different device/medium (e.g. external SSD), not just another folder."},
+ {id:"copy3",title:"Copy 3 — third copy",detail:"One more copy so a single failure cannot take the set."},
+ {id:"offsite",title:"1 copy off-site",detail:"Physically elsewhere (or storage you control) against theft/fire/flood."},
+ {id:"licences",title:"Licence files backed up too",detail:"Keep each licence/notice file beside the model it covers, in every copy."},
+ {id:"catalogue",title:"Catalogue exported",detail:"Export this vault's JSON and file it with the backups."},
+ {id:"hashes",title:"Hashes recorded from your own check",detail:"Only hashes you computed or copied from the source — none invented."},
+ {id:"restore",title:"Restore tested",detail:"You have opened/loaded a model from a backup copy at least once."}
+];
+var LICENCE_ITEMS=[
+ {id:"keep-file",title:"Keep the licence file with the model",detail:"Save the exact licence/notice text you received, beside the weights."},
+ {id:"record-source",title:"Record source and date obtained",detail:"Publisher/repository and receipt or download record in the catalogue."},
+ {id:"check-use",title:"Check permitted use before sharing or selling",detail:"Commercial use, redistribution and derivatives differ by licence."},
+ {id:"attribution",title:"Keep attribution and notices intact",detail:"Do not strip copyright or attribution notices when copying."},
+ {id:"no-redistribute",title:"Do not redistribute weights unless the licence allows it",detail:"When unsure, share the source link, not the files."},
+ {id:"review",title:"Re-read on version change",detail:"A new version may carry new terms — record the change."}
+];
+/*PURE_END*/
+
+var LS_ENTRIES="xgo-model-vault-entries-v1000";
+var LS_BACKUP="xgo-model-vault-backup-v1000";
+var LS_LICENCE="xgo-model-vault-licence-v1000";
+function loadJSON(key,fallback){try{var raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback;}catch(e){return fallback;}}
+function saveJSON(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(e){}}
+var entries=loadJSON(LS_ENTRIES,[]);
+var backupState=loadJSON(LS_BACKUP,{});
+var licenceState=loadJSON(LS_LICENCE,{});
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+function showView(name){
+  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+name);});
+  document.querySelectorAll(".rail button[data-view]").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-view")===name);});
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".rail button[data-view]").forEach(function(b){
+  b.addEventListener("click",function(){showView(b.getAttribute("data-view"));});
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click",function(){showView(b.getAttribute("data-goto"));});
+});
+
+function renderStats(){
+  $("stat-count").textContent=String(entries.length);
+  $("stat-size").textContent=formatGB(totalSize(entries));
+  var p=checklistProgress(BACKUP_ITEMS,backupState);
+  $("stat-backup").textContent=p.percent+"%";
+  $("backup-meter").style.width=p.percent+"%";
+  $("backup-summary").textContent=p.done+" of "+p.total+" done ("+p.percent+"%)";
+  var gaps=licenceGaps(entries);
+  $("licence-gaps").textContent=!entries.length?"Add entries to see which ones are missing a licence or source.":
+    (!gaps.length?"Every catalogue entry records a licence and a source. Keep the actual licence files with the models.":
+    gaps.map(function(g){return g.name+" — missing "+g.missing.join(" and ");}).join("; "));
+}
+function renderEntries(){
+  var list=searchCatalogue(entries,$("search").value);
+  $("entries-empty").style.display=list.length?"none":"block";
+  $("entries-empty").textContent=entries.length?"No entries match your search.":"No entries yet. Add your first legally downloaded model above.";
+  $("entries").innerHTML=list.map(function(e){
+    return '<article class="entry"><h3>'+esc(e.name)+'</h3><dl class="kv">'
+      +"<dt>Source</dt><dd>"+esc(e.source||"Not recorded")+"</dd>"
+      +"<dt>Licence</dt><dd>"+esc(e.licence||"Not recorded")+"</dd>"
+      +"<dt>Size</dt><dd>"+esc(formatGB(e.sizeGB))+"</dd>"
+      +"<dt>Hash (yours)</dt><dd class=\"mono\">"+esc(e.hash||"Not recorded — none invented here")+"</dd>"
+      +"<dt>Stored where</dt><dd>"+esc(e.location||"Not recorded")+"</dd>"
+      +(e.notes?"<dt>Notes</dt><dd>"+esc(e.notes)+"</dd>":"")
+      +'</dl><div class="row"><button type="button" class="btn danger small" data-delete="'+esc(e.id)+'">Delete entry</button></div></article>';
+  }).join("");
+  document.querySelectorAll("[data-delete]").forEach(function(b){
+    b.addEventListener("click",function(){
+      entries=entries.filter(function(e){return e.id!==b.getAttribute("data-delete");});
+      saveJSON(LS_ENTRIES,entries);renderEntries();renderStats();
+      $("catalogue-status").textContent="Entry deleted from this browser.";
+    });
+  });
+  renderStats();
+}
+$("search").addEventListener("input",renderEntries);
+
+$("entry-form").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var raw={name:$("f-name").value,source:$("f-source").value,licence:$("f-licence").value,sizeGB:$("f-size").value,hash:$("f-hash").value,location:$("f-location").value,notes:$("f-notes").value};
+  var v=validateEntry(raw);
+  var status=$("catalogue-status");
+  if(!v.ok){status.textContent=v.errors.join(" ");status.classList.add("error");return;}
+  status.classList.remove("error");
+  entries.push(normaliseEntry(raw,"m"+Date.now()+"-"+entries.length));
+  saveJSON(LS_ENTRIES,entries);
+  ev.target.reset();renderEntries();
+  status.textContent="Saved locally in this browser. Export a JSON copy for your backups.";
+});
+$("btn-example").addEventListener("click",function(){
+  $("f-name").value="Example — replace with your model name";
+  $("f-source").value="Example — publisher/repository you legally downloaded from";
+  $("f-licence").value="Example — licence named in the file you received";
+  $("f-size").value="";$("f-hash").value="";
+  $("f-location").value="Example — external SSD, models folder";
+  $("f-notes").value="Example labels only. No weights, no hash and no licence are supplied by this app.";
+  $("catalogue-status").textContent="Example labels filled. Replace every field with your own records before saving.";
+});
+$("btn-clear-form").addEventListener("click",function(){$("entry-form").reset();$("catalogue-status").textContent="Form cleared.";});
+$("btn-clear-all").addEventListener("click",function(){
+  if(!entries.length){$("export-status").textContent="Catalogue is already empty.";return;}
+  if(!window.confirm("Clear the whole catalogue from this browser? Export first if you need a copy."))return;
+  entries=[];saveJSON(LS_ENTRIES,entries);renderEntries();
+  $("export-status").textContent="Catalogue cleared from this browser.";
+});
+$("btn-export").addEventListener("click",function(){
+  var payload={app:"Xgo Local Model Vault",version:"1000.0",exportedAt:new Date().toISOString(),entries:entries,backup:backupState,licenceReminders:licenceState};
+  var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download="xgo-local-model-vault-catalogue.json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  $("export-status").textContent="Catalogue JSON exported. File it with your backups.";
+});
+$("btn-copy-summary").addEventListener("click",function(){
+  var text=summaryText(entries);
+  function done(){$("export-status").textContent="Summary copied.";}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){$("export-status").textContent=text;});}
+  else{$("export-status").textContent=text;}
+});
+
+$("btn-calc").addEventListener("click",function(){
+  var r=calcStorage({catalogueGB:totalSize(entries),includeCatalogue:$("include-catalogue").checked,extraSizes:parseSizes($("extra-sizes").value),diskFreeGB:$("disk-free").value,reserveGB:$("reserve").value});
+  $("storage-meter").style.width=r.percentUsed+"%";
+  $("storage-meter").style.background=r.status==="over"?"var(--danger)":(r.status==="tight"?"var(--warn)":"var(--accent)");
+  var verdict=r.status==="over"?"Does not fit — you are short by "+formatGB(Math.abs(r.headroomGB))+".":
+    r.status==="tight"?"Fits, but tight — only "+formatGB(r.headroomGB)+" headroom above your reserve.":
+    "Fits with "+formatGB(r.headroomGB)+" headroom above your reserve.";
+  $("storage-result").textContent="Needed "+formatGB(r.neededGB)+" (catalogue "+formatGB(r.catalogueGB)+" + extra "+formatGB(r.extraGB)+") of "+formatGB(r.usableGB)+" usable ("+formatGB(r.diskFreeGB)+" free − "+formatGB(r.reserveGB)+" reserve) — "+r.percentUsed+"% used. "+verdict;
+});
+$("btn-reset-storage").addEventListener("click",function(){
+  $("disk-free").value="";$("reserve").value="20";$("extra-sizes").value="";$("include-catalogue").checked=true;
+  $("storage-meter").style.width="0%";$("storage-result").textContent="Planner reset. Enter free space, then calculate.";
+});
+
+function renderChecklist(containerId,items,state,onChange){
+  $(containerId).innerHTML=items.map(function(item){
+    return '<label class="check"><input type="checkbox" data-check="'+esc(item.id)+'"'+(state[item.id]?" checked":"")+'><span>'+esc(item.title)+"<small>"+esc(item.detail)+"</small></span></label>";
+  }).join("");
+  document.querySelectorAll("#"+containerId+" [data-check]").forEach(function(box){
+    box.addEventListener("change",function(){state[box.getAttribute("data-check")]=box.checked;onChange();});
+  });
+}
+function renderBackup(){renderChecklist("backup-list",BACKUP_ITEMS,backupState,function(){saveJSON(LS_BACKUP,backupState);renderStats();$("backup-status").textContent="Backup checklist saved locally.";});renderStats();}
+function renderLicence(){renderChecklist("licence-list",LICENCE_ITEMS,licenceState,function(){saveJSON(LS_LICENCE,licenceState);$("licence-status").textContent="Licence reminders saved locally.";});}
+$("btn-reset-backup").addEventListener("click",function(){backupState={};saveJSON(LS_BACKUP,backupState);renderBackup();$("backup-status").textContent="Backup checklist reset.";});
+$("btn-reset-licence").addEventListener("click",function(){licenceState={};saveJSON(LS_LICENCE,licenceState);renderLicence();$("licence-status").textContent="Licence reminders reset.";});
+
+renderEntries();renderBackup();renderLicence();
+</script>
+</body>
+</html>
